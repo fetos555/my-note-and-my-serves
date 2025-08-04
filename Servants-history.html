@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <title>سجل الحضور الكامل</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <style>
+    body {
+            font-family: Tahoma, sans-serif;
+            background-image: url(./24.jpg);
+            padding: 2rem;
+        }
+        
+        body {
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+        
+        body {
+            background-position: center center;
+        }
+        
+        ackground-attachment: fixed;
+    }
+    h1 {
+        color: #0d6efd;
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+    .container {
+        max-width: 1000px;
+        margin: auto;
+    }
+    .table {
+        margin-top: 1.5rem;
+    }
+    .filter-form {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+    }
+    .filter-form input {
+        flex: 1;
+    }
+    @media (min-width: 400px) {
+        .container {
+            max-width: 400px;
+        }
+        
+        h1 {
+            font-size: 1.5rem;
+        }
+    }
+    @media (min-width: 700px) {
+        .container {
+            max-width: 700px;
+        }
+        
+        .btn-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+        }
+    }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📅 سجل الحضور الكامل للخدام</h1>
+
+        <div class="filter-form">
+            <input type="text" id="nameFilter" class="form-control" placeholder="فلترة بالاسم">
+            <input type="date" id="dateFilter" class="form-control" placeholder="فلترة بالتاريخ">
+            <button onclick="applyFilters()" class="btn btn-outline-primary">🔍 فلترة</button>
+            <button onclick="resetFilters()" class="btn btn-outline-secondary">🧹 مسح الفلاتر</button>
+            <button onclick="exportAllToExcel()" class="btn btn-outline-success">📁 تصدير كل السجل</button>
+        </div>
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>الاسم</th>
+                    <th>السنة</th>
+                    <th>رقم الهاتف</th>
+                    <th>العنوان</th>
+                    <th>الحالة</th>
+                    <th>التاريخ</th>
+                </tr>
+            </thead>
+            <tbody id="historyTable"></tbody>
+        </table>
+
+        <div class="text-center mt-4">
+            <a href="index.html" class="btn btn-secondary">🔙 رجوع للوحة التحكم</a>
+        </div>
+    </div>
+
+    <script>
+        const allRecords = JSON.parse(localStorage.getItem("servantsAttendance") || "[]");
+        const table = document.getElementById("historyTable");
+
+        function renderTable(data) {
+            table.innerHTML = "";
+            if (data.length === 0) {
+                table.innerHTML = '<tr><td colspan="6" class="text-center">لا يوجد بيانات مطابقة.</td></tr>';
+            } else {
+                data.forEach(r => {
+                    table.innerHTML += `
+            <tr>
+              <td>${r.name}</td>
+              <td>${r.year}</td>
+              <td>${r.phone}</td>
+              <td>${r.address}</td>
+              <td>${r.status}</td>
+              <td>${r.date}</td>
+            </tr>`;
+                });
+            }
+        }
+
+        function applyFilters() {
+            const name = document.getElementById("nameFilter").value.trim();
+            const date = document.getElementById("dateFilter").value.trim();
+
+            let filtered = allRecords;
+            if (name) {
+                filtered = filtered.filter(r => r.name.includes(name));
+            }
+            if (date) {
+                filtered = filtered.filter(r => r.date === date);
+            }
+            renderTable(filtered);
+        }
+
+        function resetFilters() {
+            document.getElementById("nameFilter").value = "";
+            document.getElementById("dateFilter").value = "";
+            renderTable(allRecords);
+        }
+
+        function exportAllToExcel() {
+            const wb = XLSX.utils.book_new();
+            const data = [
+                ["الاسم", "السنة", "الهاتف", "العنوان", "الحالة", "التاريخ"]
+            ];
+            allRecords.forEach(r => {
+                data.push([r.name, r.year, r.phone, r.address, r.status, r.date]);
+            });
+            const ws = XLSX.utils.aoa_to_sheet(data);
+            XLSX.utils.book_append_sheet(wb, ws, "سجل الحضور الكامل");
+            XLSX.writeFile(wb, "سجل_الحضور_الكامل.xlsx");
+        }
+
+        renderTable(allRecords);
+    </script>
+</body>
+
+</html>

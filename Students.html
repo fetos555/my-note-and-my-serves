@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="shortcut icon" href="logo.png" type="image/x-icon">
+    <title>تسجيل بيانات الأطفال</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: Tahoma, sans-serif;
+            background-image: url(./24.jpg);
+            padding: 2rem;
+        }
+        
+        body {
+            background-repeat: no-repeat;
+            background-size: cover;
+            background-attachment: fixed;
+        }
+        
+        body {
+            display: flex;
+            flex-direction: column;
+            min-height: 100%;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        html,
+        body {
+            height: 100%;
+            margin: 0;
+        }
+        
+        body {
+            background-position: center center;
+        }
+        
+        h1 {
+            color: #ffffff;
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: auto;
+        }
+        
+        .btn {
+            margin-top: 1rem;
+        }
+        
+        table {
+            margin-top: 2rem;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>كشكولي و خدمتي (فصل مارجرجس ابتدائي 🏠)</h1>
+        <h4>✨ تسجيل بيانات الأطفال</h4>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <input id="name" class="form-control" placeholder="الاسم">
+            </div>
+            <div class="col-md-6">
+                <input id="grade" class="form-control" placeholder="المرحلة الدراسية">
+            </div>
+            <div class="col-md-6">
+                <input id="parent" class="form-control" placeholder="اسم ولي الأمر">
+            </div>
+            <div class="col-md-6">
+                <input id="contact" class="form-control" placeholder="رقم التواصل">
+            </div>
+        </div>
+        <button onclick="addKid()" class="btn btn-success w-100">➕ إضافة
+                الطفل</button>
+
+        <table class="table table-bordered">
+            <thead class="table-light">
+                <tr>
+                    <th>الاسم</th>
+                    <th>المرحلة</th>
+                    <th>ولي الأمر</th>
+                    <th>رقم التواصل</th>
+                    <th>إجراءات</th>
+                </tr>
+            </thead>
+            <tbody id="kidsTable"></tbody>
+        </table>
+
+        <div class="text-center mt-4">
+            <a href="Students-attendance.html" class="btn btn-primary">🚸
+                    الذهاب لتسجيل الحضور</a>
+        </div>
+    </div>
+
+    <script>
+        let kids = JSON.parse(localStorage.getItem("kidsList") || "[]");
+
+        function save() {
+            localStorage.setItem("kidsList", JSON.stringify(kids));
+            renderTable();
+        }
+
+        function addKid() {
+            const name = document.getElementById("name").value.trim();
+            const grade = document.getElementById("grade").value.trim();
+            const parent = document.getElementById("parent").value.trim();
+            const contact = document.getElementById("contact").value.trim();
+
+            if (name && grade && parent && contact) {
+                kids.push({
+                    name,
+                    grade,
+                    parent,
+                    contact
+                });
+                save();
+                document.getElementById("name").value = "";
+                document.getElementById("grade").value = "";
+                document.getElementById("parent").value = "";
+                document.getElementById("contact").value = "";
+            } else {
+                alert("يرجى ملء جميع الحقول.");
+            }
+        }
+
+        function deleteKid(index) {
+            if (confirm("هل أنت متأكد من الحذف؟")) {
+                kids.splice(index, 1);
+                save();
+            }
+        }
+
+        function renderTable() {
+            const table = document.getElementById("kidsTable");
+            table.innerHTML = "";
+            kids.forEach((kid, i) => {
+                table.innerHTML += `
+          <tr>
+            <td>${kid.name}</td>
+            <td>${kid.grade}</td>
+            <td>${kid.parent}</td>
+            <td>${kid.contact}</td>
+            <td>
+              <button class="btn btn-danger btn-sm" onclick="deleteKid(${i})">❌ حذف</button>
+            </td>
+          </tr>`;
+            });
+        }
+
+        renderTable();
+    </script>
+</body>
+
+</html>
